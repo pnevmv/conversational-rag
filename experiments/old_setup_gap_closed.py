@@ -45,7 +45,7 @@ FILES = {
     "e": ("E: passages + graph facts", "step4_plus_facts"),
     "erand": ("E-random (control)", "step4_plus_random_facts"),
 }
-JUDGED = ("nodocs", "oracle", "p", "e")
+JUDGED = ("nodocs", "oracle", "p", "e", "b", "erand")
 EVALUATED = ("p", "b", "e", "erand")  # systems whose gap closed is reported
 # judge-side prices and output length measured on the earlier judge runs (experiments/logs/llm_usage.jsonl)
 MEASURED_OUTPUT_TOKENS = 188
@@ -234,8 +234,8 @@ def markdown(r: Dict[str, Any]) -> str:
          f"Token F1 on {f['n_questions']} questions ({f['n_answerable']} answerable; one question is left out because "
          f"the content filter blocked the no-docs answer). Judge (gpt-6-luna, correct 1 / partial 0.5 / incorrect 0) on "
          f"{j['n_questions']} questions ({j['n_answerable']} answerable); two questions are left out there: the blocked no-docs "
-         f"answer and one question whose judge call was blocked by the content filter for oracle, passages and E. "
-         f"B and E-random were not judged.", ""]
+         f"answer and one question whose judge call the content filter blocked for oracle, passages, E and E-random. "
+         f"All six systems were judged.", ""]
     for part, title in (("all", "All questions"), ("answerable", "Answerable questions only")):
         L += [f"## {title}", "",
               "| System | F1 | Judge | Gap closed F1 [95% CI] | Gap closed judge [95% CI] |",
