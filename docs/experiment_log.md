@@ -388,3 +388,17 @@ All results above give the generator only the current user turn and the retrieve
 **Conclusion.** The model can tell when the context is missing the gold section (J 0.33), but neither a second search with its own query nor a tool-using agent recovers it often enough to pay off, and the extra context costs abstentions on unanswerable questions. An agent that decides to refuse on its own almost never refuses (abstain recall 3%), as with the dialogue history in G2; the refusal has to come from a separate decision such as G0. E stays the final system. Future work: add ranks 6-10 of the original list as the second round and combine it with a separate refusal decision; this idea comes from the exploratory check, so it needs a fresh validation run to mean anything.
 
 Plan file: not in the repository. Code: `src/agents/`, `experiments/agent.py`. Results and decisions: `experiments/results/dev_500/agent/` (`decisions.md`, `a1_summary.json`, `a2_summary.json`, `a1_rank610.json`).
+
+---
+
+### Normalized score (gap closed), test split, old generator setup (current turn only)
+
+**Question.** How much of the gap between no documents and the oracle does each system close? The no-docs (15.1 F1) and oracle (34.2) runs of the final evaluation gave the generator the current turn only, and no run with G2 + abstain(G0) exists for them, so all systems here are the old-setup answers of the same evaluation (not the step7 P/E/V1 runs). Nothing was generated again; the F1 values were checked against `experiments/final_evaluation_report.md` (15.1, 34.2, 26.9, 23.8, 27.5, 27.3).
+
+**Method.** gap closed = (system - no-docs) / (oracle - no-docs), for token F1 and for the gpt-6-luna judge of commit 63873a1 (same prompt, rules and context limit; empty context for no-docs, gold sections for oracle). Paired bootstrap over questions, 10,000 resamples, seed 42, one resample for all systems. The judge was run on no-docs, oracle, passages and E (USD 3.48 against an estimate of 3.63); B and E-random are F1 only. Code: `experiments/old_setup_gap_closed.py`.
+
+**Result (all questions, gap closed in %).** Passages 61.9 [59.4, 64.4] F1 and 69.5 [67.5, 71.4] judge; E 65.2 [62.7, 67.8] F1 and 71.3 [69.4, 73.2] judge; B 45.7 F1; E-random 64.0 F1. E - passages: +3.3 [1.1, 5.6] F1 and +1.9 [0.3, 3.4] judge. E - E-random: +1.2 [-1.1, 3.4] overall but +4.3 [2.7, 5.8] on answerable questions. The judge puts no-docs at 26.2 and the oracle at 82.1, so the same systems close more of the gap under the judge than under F1.
+
+**Samples.** F1 on 4,334 questions (the content filter blocked one no-docs answer); judge on 4,333 (plus one judge call blocked for oracle, passages and E).
+
+Results: `experiments/results/old_setup_gap_closed.{json,md}`; per-answer verdicts (not tracked) in `experiments/results/judge/gpt-6-luna/test_old_setup/`.
